@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRAND TEST 4 (28-11-2026) — CBT Exam Simulator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+    body { height: 100vh; display: flex; flex-direction: column; background: #f4f6f9; overflow: hidden; color: #222; }
+
+    /* Login Overlay */
+    .login-overlay {
+      position: fixed; inset: 0; background: linear-gradient(135deg, #0b3c6f 0%, #145da0 100%);
+      display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px;
+    }
+    .login-card {
+      background: #fff; width: 100%; max-width: 460px; border-radius: 8px;
+      overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    }
+    .login-header {
+      background: #0b3c6f; color: #fff; padding: 20px 24px; text-align: center;
+      border-bottom: 4px solid #f7941d;
+    }
+    .login-header h2 { font-size: 19px; margin-bottom: 4px; }
+    .login-header p { font-size: 12px; color: #dbe9f6; }
+    .login-body { padding: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 13px; font-weight: bold; color: #1e293b; margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 4px;
+      font-size: 14px; outline: none;
+    }
+    .form-group input:focus { border-color: #0b3c6f; }
+    .login-btn {
+      width: 100%; padding: 11px; background: #5cb85c; color: #fff; border: none;
+      border-radius: 4px; font-size: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase;
+    }
+    .login-btn:hover { background: #4cae4c; }
+    .login-admin-row {
+      margin-top: 16px; padding-top: 14px; border-top: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .admin-link-btn {
+      background: #e6eef7; color: #0b3c6f; border: 1px solid #0b3c6f;
+      padding: 6px 12px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+    .admin-link-btn:hover { background: #dbe9f6; }
+    .error-msg { color: #b91c1c; font-size: 12px; margin-bottom: 12px; display: none; }
+
+    /* Top Header */
+    .header {
+      background: #0b3c6f; color: #fff; padding: 8px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 3px solid #f7941d;
+    }
+    .header-left h1 { font-size: 16px; font-weight: bold; }
+    .header-left p { font-size: 12px; color: #dbe9f6; }
+    .header-right { display: flex; align-items: center; gap: 18px; }
+    .candidate-info { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+    .avatar {
+      width: 38px; height: 38px; background: #dbe9f6; color: #0b3c6f;
+      border-radius: 4px; display: flex; align-items: center; justify-content: center;
+      font-weight: bold; font-size: 14px;
+    }
+    .timer-box {
+      background: #fff; color: #0b3c6f; padding: 6px 12px; border-radius: 4px;
+      text-align: center; min-width: 110px;
+    }
+    .timer-box span { display: block; font-size: 10px; color: #555; text-transform: uppercase; }
+    .timer-box strong { font-size: 16px; font-family: monospace; color: #c0392b; }
+
+    /* Section Tabs */
+    .section-bar {
+      background: #e6eef7; padding: 6px 16px; display: flex; gap: 6px;
+      border-bottom: 1px solid #c5d4e6; align-items: center; overflow-x: auto; white-space: nowrap;
+    }
+    .tab-btn {
+      padding: 5px 10px; border: 1px solid #0b3c6f; background: #fff; color: #0b3c6f;
+      font-size: 11px; font-weight: bold; cursor: pointer; border-radius: 3px; flex-shrink: 0;
+    }
+    .tab-btn.active { background: #0b3c6f; color: #fff; }
+
+    /* Utility Bar */
+    .upload-bar {
+      background: #f8fafc; padding: 5px 16px; border-bottom: 1px solid #cbd5e1;
+      font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .upload-bar-left, .upload-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Main Workspace */
+    .main { flex: 1; display: flex; overflow: hidden; }
+
+    /* Left Question Area */
+    .question-area {
+      flex: 3; display: flex; flex-direction: column; background: #fff;
+      border-right: 2px solid #cbd5e1;
+    }
+    .q-header {
+      padding: 10px 18px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; font-size: 14px;
+    }
+    .q-meta { font-size: 12px; color: #475569; }
+    .q-meta .pos { color: #15803d; font-weight: bold; }
+    .q-meta .neg { color: #b91c1c; font-weight: bold; }
+
+    .q-body { flex: 1; padding: 20px 24px; overflow-y: auto; }
+    .q-text { font-size: 16px; line-height: 1.6; margin-bottom: 20px; }
+
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-item {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; font-size: 15px;
+    }
+    .option-item:hover { background: #f1f5f9; }
+    .option-item input { transform: scale(1.2); cursor: pointer; }
+
+    /* Action Bar */
+    .action-bar {
+      padding: 10px 16px; background: #f1f5f9; border-top: 1px solid #cbd5e1;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .btn {
+      padding: 8px 14px; border: 1px solid transparent; border-radius: 3px;
+      font-size: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase;
+    }
+    .btn-save { background: #5cb85c; color: #fff; border-color: #4cae4c; }
+    .btn-clear { background: #fff; color: #333; border-color: #94a3b8; }
+    .btn-save-mark { background: #f0ad4e; color: #fff; border-color: #eea236; }
+    .btn-mark { background: #6f42c1; color: #fff; border-color: #59339d; }
+    .btn-nav { background: #e2e8f0; color: #1e293b; border-color: #94a3b8; }
+    .btn-primary { background: #0b3c6f; color: #fff; border-color: #0b3c6f; }
+    .btn-success { background: #15803d; color: #fff; border-color: #166534; }
+    .btn-danger { background: #b91c1c; color: #fff; border-color: #991b1b; }
+
+    /* Right Palette Sidebar */
+    .sidebar {
+      flex: 1; min-width: 270px; max-width: 320px; background: #fff;
+      display: flex; flex-direction: column;
+    }
+    .legend {
+      padding: 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 11px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 24px; font-size: 11px; font-weight: bold; flex-shrink: 0;
+      position: relative;
+    }
+
+    /* 5 Exact NTA Palette States */
+    .st-not-visited { background: #e2e8f0; color: #333; border: 1px solid #94a3b8; border-radius: 3px; }
+    .st-not-answered { background: #e53935; color: #fff; clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%); }
+    .st-answered { background: #43a047; color: #fff; clip-path: polygon(0 25%, 50% 0, 100% 25%, 100% 100%, 0 100%); }
+    .st-marked { background: #6f42c1; color: #fff; border-radius: 50%; }
+    .st-answered-marked { background: #6f42c1; color: #fff; border-radius: 50%; }
+    .st-answered-marked::after {
+      content: ""; width: 8px; height: 8px; background: #4ade80; border-radius: 50%;
+      position: absolute; bottom: 0; right: 0; border: 1px solid #fff;
+    }
+
+    .palette-title {
+      background: #dbe9f6; padding: 6px 12px; font-size: 12px; font-weight: bold; color: #0b3c6f;
+    }
+    .palette-grid {
+      flex: 1; padding: 12px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; align-content: start;
+    }
+    .pal-btn {
+      width: 42px; height: 36px; font-size: 13px; font-weight: bold; border: none;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative;
+    }
+    .pal-btn.current { outline: 2px solid #0b3c6f; outline-offset: 2px; }
+
+    .submit-box { padding: 12px; border-top: 1px solid #cbd5e1; background: #f8fafc; }
+    .btn-submit {
+      width: 100%; padding: 10px; background: #0284c7; color: #fff; border: none;
+      font-size: 14px; font-weight: bold; border-radius: 3px; cursor: pointer;
+    }
+    .btn-submit:hover { background: #0369a1; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+      display: none; align-items: center; justify-content: center; z-index: 2500; padding: 16px;
+    }
+    .modal {
+      background: #fff; width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column;
+      border-radius: 6px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .modal.wide { max-width: 980px; }
+    .modal-header {
+      background: #0b3c6f; color: #fff; padding: 14px 18px; font-weight: bold;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body { padding: 18px; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; }
+    th { background: #f1f5f9; }
+    .score-big { font-size: 20px; font-weight: bold; color: #0b3c6f; text-align: center; margin: 10px 0; }
+    .student-meta-box {
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 4px;
+      padding: 10px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      font-size: 13px;
+    }
+    .modal-footer {
+      padding: 12px 18px; background: #f8fafc; border-top: 1px solid #cbd5e1;
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+    }
+    .auto-logout-banner {
+      background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+      padding: 8px 12px; border-radius: 4px; text-align: center;
+      font-size: 13px; font-weight: bold; margin-bottom: 12px;
+    }
+    .exam-ended-box {
+      text-align: center; padding: 36px 20px;
+    }
+    .exam-ended-box h2 {
+      color: #0b3c6f; font-size: 24px; margin-bottom: 10px;
+    }
+    .exam-ended-box p {
+      color: #475569; font-size: 14px;
+    }
+    .q-text .katex { font-size: 1.08em; }
+    .option-item .katex { font-size: 1.03em; }
+    .hidden { display: none !important; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+
+  <!-- Student Login Screen -->
+  <div class="login-overlay" id="loginScreen">
+    <div class="login-card">
+      <div class="login-header">
+        <h2>GRAND TEST 4 (28-11-2026)</h2>
+        <p>EAPCET Mathematics CBT Exam &nbsp;|&nbsp; Top 80 MCQs</p>
+      </div>
+      <div class="login-body">
+        <div class="error-msg" id="loginError">Please enter Student Name, Register Number, and Password.</div>
+        <div class="form-group">
+          <label for="inputName">Student Full Name</label>
+          <input type="text" id="inputName" placeholder="e.g., Ravi Kumar" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="inputRegNo">Register Number (7-digit number)</label>
+          <input type="text" id="inputRegNo" maxlength="7" inputmode="numeric" placeholder="e.g., 2600001" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="inputPass">Password (7-digit number, must match Register Number)</label>
+          <input type="password" id="inputPass" maxlength="7" inputmode="numeric" placeholder="Enter 7-digit password" autocomplete="off" />
+        </div>
+        <button class="login-btn" onclick="startExam()">Start Exam</button>
+
+        <div class="login-admin-row">
+          <span style="font-size:12px; color:#475569;">Saved Attempts: <strong id="savedCountLogin">0</strong></span>
+          <button class="admin-link-btn" onclick="openAdminLogin()">Admin Login</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exam Header -->
+  <div class="header">
+    <div class="header-left">
+      <h1>GRAND TEST 4 (28-11-2026) — EAPCET Mathematics</h1>
+      <p>Top 80 MCQs &nbsp;|&nbsp; Marking: +4 Correct, -1 Incorrect</p>
+    </div>
+    <div class="header-right">
+      <div class="candidate-info">
+        <div class="avatar" id="candidateAvatar">ST</div>
+        <div>
+          <div><strong>Name:</strong> <span id="displayName">—</span></div>
+          <div><strong>Reg. No.:</strong> <span id="displayRegNo">—</span></div>
+        </div>
+      </div>
+      <div class="timer-box">
+        <span>Remaining Time</span>
+        <strong id="timer">03:00:00</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Topic Tabs -->
+  <div class="section-bar" id="sectionTabs"></div>
+
+  <!-- Bulk CSV & Admin Bar -->
+  <div class="upload-bar">
+    <div class="upload-bar-left">
+      <label for="csvFile" style="font-weight:bold; color:#0b3c6f; cursor:pointer;">Upload Another Paper (CSV):</label>
+      <input type="file" id="csvFile" accept=".csv" onchange="loadCSV(event)" style="font-size:12px;" />
+    </div>
+    <div class="upload-bar-right">
+      <button class="admin-link-btn" onclick="openAdminLogin()">Admin Login (<span id="savedCountBar">0</span>)</button>
+    </div>
+  </div>
+
+  <!-- Main Layout -->
+  <div class="main">
+    <div class="question-area">
+      <div class="q-header">
+        <div><strong id="qTitle">Question No. 1</strong> &nbsp;<span id="qTypeTag" class="q-meta"></span></div>
+        <div class="q-meta">Correct: <span class="pos">+4</span> | Wrong: <span class="neg">-1</span></div>
+      </div>
+
+      <div class="q-body">
+        <div class="q-text" id="qText"></div>
+        <div id="answerArea"></div>
+      </div>
+
+      <div class="action-bar">
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-save" onclick="saveAndNext()">Save &amp; Next</button>
+          <button class="btn btn-clear" onclick="clearResponse()">Clear Response</button>
+          <button class="btn btn-save-mark" onclick="saveAndMark()">Save &amp; Mark for Review</button>
+          <button class="btn btn-mark" onclick="markForReview()">Mark for Review &amp; Next</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-nav" onclick="goRelative(-1)">&lt;&lt; Back</button>
+          <button class="btn btn-nav" onclick="goRelative(1)">Next &gt;&gt;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sidebar -->
+    <div class="sidebar">
+      <div class="legend">
+        <div class="legend-item"><span class="badge st-not-visited" id="cnt-nv">0</span> Not Visited</div>
+        <div class="legend-item"><span class="badge st-not-answered" id="cnt-na">0</span> Not Answered</div>
+        <div class="legend-item"><span class="badge st-answered" id="cnt-ans">0</span> Answered</div>
+        <div class="legend-item"><span class="badge st-marked" id="cnt-mr">0</span> Marked for Review</div>
+        <div class="legend-item" style="grid-column: span 2;">
+          <span class="badge st-answered-marked" id="cnt-amr">0</span> Answered &amp; Marked for Review (Evaluated)
+        </div>
+      </div>
+      <div class="palette-title" id="paletteTitle">Matrices</div>
+      <div class="palette-grid" id="paletteGrid"></div>
+      <div class="submit-box">
+        <button class="btn-submit" onclick="submitExam()">SUBMIT EXAM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Scorecard Modal -->
+  <div class="modal-overlay" id="resultModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span>Student Exam Summary &amp; Scorecard</span>
+      </div>
+      <div class="modal-body" id="resultContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="downloadCurrentStudentCSV()">Download My Result (CSV)</button>
+        <button class="btn btn-danger" onclick="nextStudent()">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Results Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal wide">
+      <div class="modal-header">
+        <span>Admin Dashboard — Overall Student Results</span>
+      </div>
+      <div class="modal-body" id="adminContent"></div>
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="downloadAllResultsXLSX()">Download All Results (.xlsx)</button>
+        <button class="btn btn-danger" onclick="clearAllResults()">Clear All Data</button>
+        <button class="btn btn-nav" onclick="document.getElementById('adminModal').style.display='none'">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-overlay" id="adminLoginModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <span>Admin Login</span>
+      </div>
+      <div class="modal-body">
+        <div class="error-msg" id="adminLoginError">Invalid Admin ID or Password.</div>
+        <div class="form-group">
+          <label for="adminUser">Admin ID</label>
+          <input type="text" id="adminUser" placeholder="Enter Admin ID" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Password</label>
+          <input type="password" id="adminPass" placeholder="Enter Password" autocomplete="off" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="verifyAdminLogin()">Login</button>
+        <button class="btn btn-nav" onclick="document.getElementById('adminLoginModal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "grand_test_4_cbt_results_v1";
+
+    // All 80 Questions from GRAND TEST 4 (28-11-2026) — Official Answer Key Applied
+    // answer: "0"=(1), "1"=(2), "2"=(3), "3"=(4)
+    let questions = [
+      // TOPIC 1: MATRICES
+      { id: 1, subject: "Matrices", type: "MCQ", text: "If matrix $A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}$ and satisfies the equation $A^2 - 5A - kI = O$, then the value of $k$ is:", options: ["$k = 2$", "$k = -2$", "$k = 1$", "$k = -1$"], answer: "0" },
+      { id: 2, subject: "Matrices", type: "MCQ", text: "If $A$ is an invertible matrix of order $3$ and satisfies $A^{-1} = \\frac{1}{k} \\operatorname{adj}(A)$, then $k$ is equal to:", options: ["$\\det(A)$", "$(\\det A)^2$", "$\\frac{1}{\\det(A)}$", "$3\\det(A)$"], answer: "0" },
+      { id: 3, subject: "Matrices", type: "MCQ", text: "Let $P = \\begin{bmatrix} \\frac{\\sqrt{3}}{2} & \\frac{1}{2} \\\\ -\\frac{1}{2} & \\frac{\\sqrt{3}}{2} \\end{bmatrix}$, $A = \\begin{bmatrix} 1 & 1 \\\\ 0 & 1 \\end{bmatrix}$ and $Q = P A P^T$. If $P^T Q^{2024} P = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix}$, then the value of $a + b + c + d$ is:", options: ["$2025$", "$2026$", "$2024$", "$4048$"], answer: "1" },
+      { id: 4, subject: "Matrices", type: "MCQ", text: "Let matrix $A = \\begin{bmatrix} 1 & 0 & 0 \\\\ 2 & 1 & 0 \\\\ 3 & 2 & 1 \\end{bmatrix}$ and $U_1, U_2$ are column matrices such that $A U_1 = \\begin{bmatrix} 1 \\\\ 0 \\\\ 0 \\end{bmatrix}$ and $A U_2 = \\begin{bmatrix} 2 \\\\ 3 \\\\ 0 \\end{bmatrix}$. Then the sum of the elements of $(U_1 + U_2)$ is:", options: ["$-1$", "$0$", "$1$", "$2$"], answer: "0" },
+      { id: 5, subject: "Matrices", type: "MCQ", text: "If matrix $A = \\begin{bmatrix} 0 & 2b & c \\\\ a & b & -c \\\\ a & -b & c \\end{bmatrix}$ is an orthogonal matrix, then the value of $|abc|$ is:", options: ["$\\frac{1}{\\sqrt{6}}$", "$\\frac{1}{3\\sqrt{2}}$", "$\\frac{1}{2\\sqrt{6}}$", "$\\frac{1}{4\\sqrt{3}}$"], answer: "0" },
+      { id: 6, subject: "Matrices", type: "MCQ", text: "Let $M$ be a $3 \\times 3$ invertible matrix with real entries such that $M^{-1} = \\operatorname{adj}(\\operatorname{adj} M)$. Then $\\det(M)$ can be equal to:", options: ["$-1$", "$0$", "$1$", "$2$"], answer: "2" },
+      { id: 7, subject: "Matrices", type: "MCQ", text: "If matrix $A = \\begin{bmatrix} \\alpha & 0 \\\\ 1 & 1 \\end{bmatrix}$ and $B = \\begin{bmatrix} 1 & 0 \\\\ 5 & 1 \\end{bmatrix}$, such that $A^2 = B$, then the real value of $\\alpha$ is:", options: ["$1$", "$-1$", "$4$", "No real value exists"], answer: "3" },
+      { id: 8, subject: "Matrices", type: "MCQ", text: "Let $A$ be a $3 \\times 3$ matrix such that $A^2 - 5A + 7I = O$. If $A^5 = aA + bI$, then the value of $a + b$ is:", options: ["$-149$", "$-148$", "$148$", "$149$"], answer: "1" },
+
+      // TOPIC 2: DETERMINANTS
+      { id: 9, subject: "Determinants", type: "MCQ", text: "If $A$ is a $3 \\times 3$ matrix and $\\det(A) = 5$, then $\\det(2A)$ is equal to:", options: ["$10$", "$20$", "$40$", "$125$"], answer: "2" },
+      { id: 10, subject: "Determinants", type: "MCQ", text: "If $A$ is a square matrix of order $3$ and $\\det(A) = 4$, then $\\det(\\operatorname{adj} A)$ is equal to:", options: ["$4$", "$16$", "$64$", "$12$"], answer: "1" },
+      { id: 11, subject: "Determinants", type: "MCQ", text: "If $A$ is a $3 \\times 3$ matrix with $\\det(A) = 3$, then $\\det(\\operatorname{adj}(\\operatorname{adj} A))$ is equal to:", options: ["$27$", "$81$", "$9$", "$243$"], answer: "1" },
+      { id: 12, subject: "Determinants", type: "MCQ", text: "If the system of linear equations $x + ky + 3z = 0$, $3x + ky - 2z = 0$, $2x + 4y - 3z = 0$ has a non-trivial solution, so that $\\begin{vmatrix} 1 & k & 3 \\\\ 3 & k & -2 \\\\ 2 & 4 & -3 \\end{vmatrix} = 0$, then $10k$ is equal to:", options: ["$44$", "$22$", "$-44$", "$11$"], answer: "0" },
+      { id: 13, subject: "Determinants", type: "MCQ", text: "If the system of equations $x + y + z = 6$, $x + 2y + 3z = 10$, $x + 2y + \\lambda z = \\mu$ has infinitely many solutions, then the parameter pair $(\\lambda, \\mu)$ is:", options: ["$(3, 10)$", "$(3, 6)$", "$(2, 10)$", "$(4, 10)$"], answer: "0" },
+      { id: 14, subject: "Determinants", type: "MCQ", text: "If the $3 \\times 3$ determinant $\\begin{vmatrix} 1 & 1 & 1 \\\\ x & y & z \\\\ x^2 & y^2 & z^2 \\end{vmatrix} = k(x - y)(y - z)(z - x)$, then $k$ is equal to:", options: ["$1$", "$-1$", "$xyz$", "$0$"], answer: "0" },
+      { id: 15, subject: "Determinants", type: "MCQ", text: "Let $\\Delta(x) = \\begin{vmatrix} \\sin 2x & -\\cos x & 1 \\\\ \\cos^2 x & \\sin x & 1 \\\\ 1 & 0 & 1 \\end{vmatrix}$. Then the definite integral $\\int_0^{\\pi/2} \\Delta(x)\\,dx$ is equal to:", options: ["$0$", "$\\frac{1}{2}$", "$1$", "$\\frac{\\pi}{4}$"], answer: "0" },
+      { id: 16, subject: "Determinants", type: "MCQ", text: "If $a, b, c$ are distinct real numbers and $\\begin{vmatrix} a & a^2 & 1 + a^3 \\\\ b & b^2 & 1 + b^3 \\\\ c & c^2 & 1 + c^3 \\end{vmatrix} = 0$, then the product $abc$ is equal to:", options: ["$1$", "$-1$", "$0$", "$2$"], answer: "1" },
+
+      // TOPIC 3: LIMITS
+      { id: 17, subject: "Limits", type: "MCQ", text: "Evaluate $\\lim_{x \\to 0} \\frac{\\tan x - \\sin x}{x^3}$:", options: ["$\\frac{1}{2}$", "$1$", "$0$", "$\\frac{1}{4}$"], answer: "0" },
+      { id: 18, subject: "Limits", type: "MCQ", text: "Evaluate $\\lim_{x \\to \\infty} \\left(1 + \\frac{1}{x}\\right)^{3x}$:", options: ["$e$", "$e^2$", "$e^3$", "$3e$"], answer: "2" },
+      { id: 19, subject: "Limits", type: "MCQ", text: "Evaluate $\\lim_{x \\to 0} \\frac{x \\cot(4x)}{\\sin^2 x \\cot^2(2x)}$:", options: ["$1$", "$2$", "$4$", "$\\frac{1}{4}$"], answer: "0" },
+      { id: 20, subject: "Limits", type: "MCQ", text: "If $\\lim_{x \\to 0} \\frac{\\cos 4x + a \\cos 2x + b}{x^4}$ is finite and equals $L$, then the ordered pair $(a, b)$ and $L$ are:", options: ["$(-4, 3),\\ L = \\frac{4}{3}$", "$(-4, 3),\\ L = -\\frac{4}{3}$", "$(4, -3),\\ L = 2$", "$(2, -3),\\ L = \\frac{1}{2}$"], answer: "0" },
+      { id: 21, subject: "Limits", type: "MCQ", text: "Evaluate $\\lim_{x \\to 0} \\left(\\frac{1 + \\tan x}{1 + \\sin x}\\right)^{\\frac{1}{\\sin^3 x}}$:", options: ["$e$", "$e^{1/2}$", "$e^2$", "$1$"], answer: "1" },
+      { id: 22, subject: "Limits", type: "MCQ", text: "Evaluate the limit of the Riemann sum: $\\lim_{n \\to \\infty} \\left(\\frac{1}{n^2 + 1^2} + \\frac{2}{n^2 + 2^2} + \\dots + \\frac{n}{n^2 + n^2}\\right)$:", options: ["$\\frac{1}{2} \\ln 2$", "$\\ln 2$", "$\\frac{\\pi}{4}$", "$\\frac{1}{2}$"], answer: "0" },
+      { id: 23, subject: "Limits", type: "MCQ", text: "If $f(x) = \\lim_{n \\to \\infty} \\frac{x^{2n} - 1}{x^{2n} + 1}$, then for $|x| < 1$, $f(x)$ is equal to:", options: ["$1$", "$-1$", "$0$", "Does not exist"], answer: "1" },
+      { id: 24, subject: "Limits", type: "MCQ", text: "Evaluate $\\lim_{x \\to 0^+} (\\sin x)^{\\frac{1}{\\ln x}}$:", options: ["$e$", "$\\frac{1}{e}$", "$1$", "$0$"], answer: "0" },
+
+      // TOPIC 4: DERIVATIVES
+      { id: 25, subject: "Derivatives", type: "MCQ", text: "The derivative of $\\sin^{-1}\\left(\\frac{2x}{1 + x^2}\\right)$ with respect to $x$ is:", options: ["$\\frac{1}{1 + x^2}$", "$\\frac{2}{1 + x^2}$", "$-\\frac{2}{1 + x^2}$", "$\\frac{2}{\\sqrt{1 - x^2}}$"], answer: "1" },
+      { id: 26, subject: "Derivatives", type: "MCQ", text: "If $y = \\sqrt{\\sin x + \\sqrt{\\sin x + \\dots \\infty}}$, then $\\frac{dy}{dx}$ is:", options: ["$\\frac{\\cos x}{2y - 1}$", "$\\frac{\\sin x}{2y - 1}$", "$\\frac{\\cos x}{1 - 2y}$", "$-\\frac{\\cos x}{2y - 1}$"], answer: "0" },
+      { id: 27, subject: "Derivatives", type: "MCQ", text: "If $x\\sqrt{1 + y} + y\\sqrt{1 + x} = 0$ for $-1 < x < 1$ and $x \\neq y$, then $(1 + x^2)\\frac{dy}{dx}$ is equal to:", options: ["$1$", "$-1$", "$0$", "$2$"], answer: "1" },
+      { id: 28, subject: "Derivatives", type: "MCQ", text: "If $y = (\\sin^{-1} x)^2$, then $(1 - x^2) y_2 - x y_1$ is equal to:", options: ["$1$", "$2$", "$-2$", "$0$"], answer: "1" },
+      { id: 29, subject: "Derivatives", type: "MCQ", text: "If $\\cos y = x \\cos(a + y)$, where $\\cos a \\neq \\pm 1$, then $\\frac{dy}{dx}$ is equal to:", options: ["$\\frac{\\cos^2(a + y)}{\\sin a}$", "$\\frac{\\cos^2(a + y)}{\\cos a}$", "$\\frac{\\sin^2(a + y)}{\\sin a}$", "$\\frac{\\sin a}{\\cos^2(a + y)}$"], answer: "0" },
+      { id: 30, subject: "Derivatives", type: "MCQ", text: "If $x^p y^q = (x + y)^{p+q}$, then $\\frac{dy}{dx}$ is equal to:", options: ["$\\frac{y}{x}$", "$-\\frac{y}{x}$", "$\\frac{x}{y}$", "$-\\frac{x}{y}$"], answer: "0" },
+      { id: 31, subject: "Derivatives", type: "MCQ", text: "Let $f(x) = \\begin{vmatrix} x^3 & \\sin x & \\cos x \\\\ 6 & -1 & 0 \\\\ p & p^2 & p^3 \\end{vmatrix}$. Then the value of $f'''(0)$ is:", options: ["$p$", "$p^2$", "$6$", "$0$"], answer: "3" },
+      { id: 32, subject: "Derivatives", type: "MCQ", text: "If $y = \\tan^{-1}\\left(\\frac{\\sqrt{1 + x^2} - 1}{x}\\right)$, then $y'(1)$ is equal to:", options: ["$\\frac{1}{2}$", "$\\frac{1}{4}$", "$1$", "$\\frac{1}{8}$"], answer: "1" },
+
+      // TOPIC 5: VECTOR ALGEBRA
+      { id: 33, subject: "Vector Algebra", type: "MCQ", text: "The area of a parallelogram whose adjacent sides are given by $\\mathbf{a} = \\hat{i} - \\hat{j} + 3\\hat{k}$ and $\\mathbf{b} = 2\\hat{i} - 7\\hat{j} + \\hat{k}$ is:", options: ["$15$", "$15\\sqrt{2}$", "$30$", "$10\\sqrt{3}$"], answer: "1" },
+      { id: 34, subject: "Vector Algebra", type: "MCQ", text: "If $\\mathbf{a}$ and $\\mathbf{b}$ are unit vectors such that $\\mathbf{a} + \\mathbf{b}$ is also a unit vector, then the angle between $\\mathbf{a}$ and $\\mathbf{b}$ is:", options: ["$\\frac{\\pi}{3}$", "$\\frac{2\\pi}{3}$", "$\\frac{\\pi}{6}$", "$\\frac{\\pi}{2}$"], answer: "1" },
+      { id: 35, subject: "Vector Algebra", type: "MCQ", text: "Let $\\mathbf{a}, \\mathbf{b}, \\mathbf{c}$ be three non-coplanar vectors. If $[\\mathbf{a} + 2\\mathbf{b} + 3\\mathbf{c},\\ \\lambda\\mathbf{b} + 4\\mathbf{c},\\ (2\\lambda - 1)\\mathbf{c}] = 0$, then the number of real values of $\\lambda$ is:", options: ["$0$", "$1$", "$2$", "Infinitely many"], answer: "2" },
+      { id: 36, subject: "Vector Algebra", type: "MCQ", text: "If $\\mathbf{a} = \\hat{i} + \\hat{j} + \\hat{k}$, $\\mathbf{b} = 4\\hat{i} + 3\\hat{j} + 4\\hat{k}$ and $\\mathbf{c} = \\hat{i} + \\alpha\\hat{j} + \\beta\\hat{k}$ are linearly dependent vectors and $\\|\\mathbf{c}\\| = \\sqrt{3}$, then:", options: ["$\\alpha = 1,\\ \\beta = -1$", "$\\alpha = 1,\\ \\beta = 1$", "$\\alpha = -1,\\ \\beta = \\pm 1$", "$\\alpha = \\pm 1,\\ \\beta = 1$"], answer: "1" },
+      { id: 37, subject: "Vector Algebra", type: "MCQ", text: "Let $\\mathbf{a} = 2\\hat{i} + \\hat{j} - 2\\hat{k}$ and $\\mathbf{b} = \\hat{i} + \\hat{j}$. If $\\mathbf{c}$ is a vector such that $\\mathbf{a} \\cdot \\mathbf{c} = \\|\\mathbf{c}\\|$, $\\|\\mathbf{c} - \\mathbf{a}\\| = 2\\sqrt{2}$ and the angle between $(\\mathbf{a} \\times \\mathbf{b})$ and $\\mathbf{c}$ is $30^\\circ$, then $\\|(\\mathbf{a} \\times \\mathbf{b}) \\times \\mathbf{c}\\|$ is equal to:", options: ["$\\frac{2}{3}$", "$\\frac{3}{2}$", "$3$", "$1$"], answer: "1" },
+      { id: 38, subject: "Vector Algebra", type: "MCQ", text: "If $\\mathbf{a}, \\mathbf{b}, \\mathbf{c}$ are unit vectors such that $\\mathbf{a} + \\mathbf{b} + \\mathbf{c} = \\mathbf{0}$, then the value of $\\mathbf{a} \\cdot \\mathbf{b} + \\mathbf{b} \\cdot \\mathbf{c} + \\mathbf{c} \\cdot \\mathbf{a}$ is:", options: ["$-\\frac{3}{2}$", "$\\frac{3}{2}$", "$-3$", "$1$"], answer: "0" },
+      { id: 39, subject: "Vector Algebra", type: "MCQ", text: "A vector $\\mathbf{r}$ is equally inclined to the coordinate axes with magnitude $2\\sqrt{3}$. Then $\\mathbf{r}$ is equal to:", options: ["$\\pm 2(\\hat{i} + \\hat{j} + \\hat{k})$", "$\\pm(\\hat{i} + \\hat{j} + \\hat{k})$", "$\\pm 3(\\hat{i} + \\hat{j} + \\hat{k})$", "$\\pm 4(\\hat{i} + \\hat{j} + \\hat{k})$"], answer: "0" },
+      { id: 40, subject: "Vector Algebra", type: "MCQ", text: "If $[\\mathbf{a} \\times \\mathbf{b},\\ \\mathbf{b} \\times \\mathbf{c},\\ \\mathbf{c} \\times \\mathbf{a}] = \\lambda [\\mathbf{a}, \\mathbf{b}, \\mathbf{c}]^2$, then the scalar $\\lambda$ is equal to:", options: ["$0$", "$1$", "$2$", "$-1$"], answer: "1" },
+
+      // TOPIC 6: THREE DIMENSIONAL GEOMETRY
+      { id: 41, subject: "3D Geometry", type: "MCQ", text: "The distance between the parallel planes $2x - y + 3z + 4 = 0$ and $6x - 3y + 9z - 3 = 0$ is:", options: ["$\\frac{5}{\\sqrt{14}}$", "$\\frac{15}{\\sqrt{14}}$", "$\\frac{5}{2\\sqrt{14}}$", "$\\frac{15}{2\\sqrt{14}}$"], answer: "0" },
+      { id: 42, subject: "3D Geometry", type: "MCQ", text: "The acute angle between the line $\\frac{x - 1}{2} = \\frac{y + 1}{-1} = \\frac{z - 3}{2}$ and the plane $3x - 4y + 12z - 5 = 0$ is:", options: ["$\\sin^{-1}\\left(\\frac{34}{39}\\right)$", "$\\cos^{-1}\\left(\\frac{34}{39}\\right)$", "$\\sin^{-1}\\left(\\frac{17}{39}\\right)$", "$\\frac{\\pi}{2}$"], answer: "0" },
+      { id: 43, subject: "3D Geometry", type: "MCQ", text: "The shortest distance between the lines $\\frac{x - 1}{2} = \\frac{y - 2}{3} = \\frac{z - 3}{4}$ and $\\frac{x - 2}{3} = \\frac{y - 4}{4} = \\frac{z - 5}{5}$ is:", options: ["$\\frac{1}{\\sqrt{6}}$", "$\\frac{1}{\\sqrt{3}}$", "$\\frac{1}{6}$", "$0$"], answer: "0" },
+      { id: 44, subject: "3D Geometry", type: "MCQ", text: "The lines $\\frac{x - 1}{k} = \\frac{y + 1}{2} = \\frac{z - 1}{1}$ and $\\frac{x + 1}{3} = \\frac{y - 2}{1} = \\frac{z - 5}{5}$ are coplanar if $k$ is equal to:", options: ["$-2$", "$4$", "$3$", "$-4$"], answer: "0" },
+      { id: 45, subject: "3D Geometry", type: "MCQ", text: "The coordinates of the foot of the perpendicular drawn from the origin to the plane $2x - 3y + 4z - 29 = 0$ are:", options: ["$(2, -3, 4)$", "$(-2, 3, -4)$", "$(1, -2, 3)$", "$(2, 3, 4)$"], answer: "0" },
+      { id: 46, subject: "3D Geometry", type: "MCQ", text: "The mirror image of the point $(1, 2, 3)$ with respect to the plane $x + 2y + 4z = 38$ is:", options: ["$(3, 6, 11)$", "$(2, 4, 7)$", "$(1, 4, 8)$", "$(3, 5, 9)$"], answer: "0" },
+      { id: 47, subject: "3D Geometry", type: "MCQ", text: "If the plane $2x - y + z = \\lambda$ passes through the intersection of $x + 2y + 3z - 4 = 0$ and $2x + y - z + 5 = 0$, then $\\lambda$ is:", options: ["$-1$", "$0$", "$1$", "$3$"], answer: "0" },
+      { id: 48, subject: "3D Geometry", type: "MCQ", text: "The length of the projection of the segment joining $(1, 2, 3)$ and $(3, 5, 9)$ on the line with direction ratios $2, 3, 6$ is:", options: ["$7$", "$\\frac{49}{7}$", "$5$", "$6$"], answer: "0" },
+
+      // TOPIC 7: CONTINUITY
+      { id: 49, subject: "Continuity", type: "MCQ", text: "If $f(x) = \\frac{1 - \\cos 4x}{x^2}$ for $x \\neq 0$ and $f(0) = k$ is continuous at $x = 0$, then $k$ is:", options: ["$4$", "$8$", "$16$", "$2$"], answer: "1" },
+      { id: 50, subject: "Continuity", type: "MCQ", text: "The number of points of discontinuity of $f(x) = [x]$ in the open interval $(0, 4)$ is:", options: ["$1$", "$2$", "$3$", "$4$"], answer: "2" },
+      { id: 51, subject: "Continuity", type: "MCQ", text: "Let $f(x) = \\begin{cases} \\frac{1 - \\cos 4x}{x^2}, & x < 0 \\\\ a, & x = 0 \\\\ \\frac{\\sqrt{x}}{\\sqrt{16 + \\sqrt{x}} - 4}, & x > 0 \\end{cases}$. If continuous at $x = 0$, $a$ is:", options: ["$8$", "$4$", "$2$", "$16$"], answer: "0" },
+      { id: 52, subject: "Continuity", type: "MCQ", text: "Let $f(x) = \\frac{k \\cos x}{\\pi - 2x}$ for $x \\neq \\frac{\\pi}{2}$ and $f\\left(\\frac{\\pi}{2}\\right) = 3$. If continuous at $\\frac{\\pi}{2}$, then $k$ is:", options: ["$3$", "$6$", "$12$", "$\\frac{3}{2}$"], answer: "1" },
+      { id: 53, subject: "Continuity", type: "MCQ", text: "If $f(x) = \\frac{36^x - 9^x - 4^x + 1}{\\sqrt{2}\\cos x - 1}$ for $x \\neq 0$ is continuous at $x = 0$, then $f(0)$ is:", options: ["$-4\\sqrt{2}(\\ln 2)(\\ln 3)$", "$4\\sqrt{2}(\\ln 2)(\\ln 3)$", "$-2\\sqrt{2}\\ln 6$", "$2\\sqrt{2}(\\ln 6)^2$"], answer: "0" },
+      { id: 54, subject: "Continuity", type: "MCQ", text: "Let $f(x) = [x] + \\sqrt{x - [x]}$. The set of all points of discontinuity of $f(x)$ in $\\mathbb{R}$ is:", options: ["Integers $\\mathbb{Z}$", "Non-integers", "Empty set (continuous everywhere)", "$\\mathbb{Z} \\setminus \\{0\\}$"], answer: "0" },
+      { id: 55, subject: "Continuity", type: "MCQ", text: "If $f(x) = \\begin{cases} (1 + |\\sin x|)^{\\frac{a}{|\\sin x|}}, & x < 0 \\\\ b, & x = 0 \\\\ e^{\\frac{\\tan 2x}{\\tan 3x}}, & x > 0 \\end{cases}$ is continuous at $x = 0$, $(a, b)$ is:", options: ["$\\left(\\frac{2}{3},\\ e^{2/3}\\right)$", "$\\left(\\frac{1}{3},\\ e^{1/3}\\right)$", "$\\left(\\frac{2}{3},\\ e\\right)$", "$(1,\\ e^{2/3})$"], answer: "0" },
+      { id: 56, subject: "Continuity", type: "MCQ", text: "If $f(x) = \\frac{\\sin 2x + A \\sin x + B \\cos x}{x^3}$ is continuous at $x = 0$, then $(A, B, f(0))$ is:", options: ["$A = -2,\\ B = 0,\\ f(0) = -1$", "$A = 2,\\ B = 0,\\ f(0) = 1$", "$A = -1,\\ B = 0,\\ f(0) = -2$", "$A = 0,\\ B = 1,\\ f(0) = 1$"], answer: "0" },
+
+      // TOPIC 8: DIFFERENTIABILITY
+      { id: 57, subject: "Differentiability", type: "MCQ", text: "Which of the following functions is continuous everywhere but NOT differentiable at $x = 0$?", options: ["$x^2$", "$\\sin x$", "$|x|$", "$e^x$"], answer: "2" },
+      { id: 58, subject: "Differentiability", type: "MCQ", text: "The function $f(x) = x|x|$ is:", options: ["Continuous and differentiable at $x = 0$", "Continuous but not differentiable at $x = 0$", "Neither continuous nor differentiable at $x = 0$", "Discontinuous at $x = 0$"], answer: "0" },
+      { id: 59, subject: "Differentiability", type: "MCQ", text: "Let $f(x) = \\begin{cases} x^2 + 3x + a, & x \\le 1 \\\\ bx + 2, & x > 1 \\end{cases}$. If differentiable on $\\mathbb{R}$, $(a, b)$ is:", options: ["$(3, 5)$", "$(2, 5)$", "$(5, 3)$", "$(3, 2)$"], answer: "0" },
+      { id: 60, subject: "Differentiability", type: "MCQ", text: "Let $f(x) = \\min(x, x^2)$. The number of points where $f(x)$ is not differentiable is:", options: ["$0$", "$1$", "$2$", "$3$"], answer: "2" },
+      { id: 61, subject: "Differentiability", type: "MCQ", text: "If $f(x) = |x - 1| + |x - 2| + \\cos x$, then the number of points in $[0, 4]$ where $f(x)$ is NOT differentiable is:", options: ["$0$", "$1$", "$2$", "$3$"], answer: "2" },
+      { id: 62, subject: "Differentiability", type: "MCQ", text: "Let $f(x) = \\begin{cases} x^2 \\sin\\left(\\frac{1}{x}\\right), & x \\neq 0 \\\\ 0, & x = 0 \\end{cases}$. Then at $x = 0$, $f'(x)$ is:", options: ["Continuous at $x = 0$", "Discontinuous at $x = 0$", "Not defined", "Infinite"], answer: "1" },
+      { id: 63, subject: "Differentiability", type: "MCQ", text: "Let $f(x) = |x^2 - 5x + 6|$. The number of points in $\\mathbb{R}$ where $f(x)$ fails to be differentiable is:", options: ["$0$", "$1$", "$2$", "$3$"], answer: "2" },
+      { id: 64, subject: "Differentiability", type: "MCQ", text: "If $f: \\mathbb{R} \\to \\mathbb{R}$ satisfies $f(x + y) = f(x) f(y)$ for all $x, y$ and $f'(0) = 2$, then $f'(x)$ is:", options: ["$2 f(x)$", "$f(x)$", "$\\frac{f(x)}{2}$", "$0$"], answer: "0" },
+
+      // TOPIC 9: SETS
+      { id: 65, subject: "Sets", type: "MCQ", text: "The symmetric difference of sets $A$ and $B$, denoted by $A \\Delta B$, is defined as:", options: ["$(A - B) \\cup (B - A)$", "$(A \\cap B) - (A \\cup B)$", "$A \\cap B$", "$(A \\cup B)'$"], answer: "0" },
+      { id: 66, subject: "Sets", type: "MCQ", text: "If $n(U) = 700$, $n(A) = 200$, $n(B) = 300$ and $n(A \\cap B) = 100$, then $n(A' \\cap B')$ is:", options: ["$400$", "$300$", "$200$", "$500$"], answer: "1" },
+      { id: 67, subject: "Sets", type: "MCQ", text: "In a survey of $500$ students, $180$ study Maths, $275$ Physics, $95$ Chemistry, $45$ $M \\cap C$, $70$ $M \\cap P$, $50$ $P \\cap C$, and $30$ all three. Number studying NONE is:", options: ["$85$", "$115$", "$95$", "$105$"], answer: "0" },
+      { id: 68, subject: "Sets", type: "MCQ", text: "Two sets have $m$ and $n$ elements. Subsets of first exceed second by $56$. Then $(m, n)$ is:", options: ["$m = 6,\\ n = 3$", "$m = 7,\\ n = 4$", "$m = 6,\\ n = 4$", "$m = 5,\\ n = 3$"], answer: "0" },
+      { id: 69, subject: "Sets", type: "MCQ", text: "If $A = \\{x : x = 4^n - 3n - 1,\\ n \\in \\mathbb{N}\\}$ and $B = \\{x : x = 9(n - 1),\\ n \\in \\mathbb{N}\\}$, then $A \\cup B$ is:", options: ["$A$", "$B$", "$\\mathbb{N}$", "$\\emptyset$"], answer: "1" },
+      { id: 70, subject: "Sets", type: "MCQ", text: "Let $X$ have $10$ elements. Number of pairs $(A, B)$ such that $A \\cap B = \\emptyset$ and $A \\cup B = X$ is:", options: ["$2^{10}$", "$3^{10}$", "$2^9$", "$4^{10}$"], answer: "0" },
+      { id: 71, subject: "Sets", type: "MCQ", text: "Let $S$ have $6$ elements. Number of non-empty disjoint subsets $A$ and $B$ is:", options: ["$3^6 - 2^7 + 1$", "$729 - 128 + 1 = 602$", "$665$", "$602$"], answer: "1" },
+      { id: 72, subject: "Sets", type: "MCQ", text: "If $n(A) = 1000$, $n(B) = 500$, and $n(A \\cap B) \\ge 1$, the minimum possible value of $n(A \\cup B)$ is:", options: ["$1000$", "$1500$", "$500$", "$999$"], answer: "0" },
+
+      // TOPIC 10: RELATIONS AND FUNCTIONS
+      { id: 73, subject: "Relations & Functions", type: "MCQ", text: "The domain of $f(x) = \\frac{1}{\\sqrt{9 - x^2}}$ is:", options: ["$[-3, 3]$", "$(-3, 3)$", "$(-\\infty, -3) \\cup (3, \\infty)$", "$[0, 3)$"], answer: "1" },
+      { id: 74, subject: "Relations & Functions", type: "MCQ", text: "The range of the function $f(x) = \\frac{x^2}{1 + x^2}$ is:", options: ["$[0, 1]$", "$[0, 1)$", "$(0, 1]$", "$\\mathbb{R}$"], answer: "1" },
+      { id: 75, subject: "Relations & Functions", type: "MCQ", text: "Let $f: [2, \\infty) \\to [1, \\infty)$ with $f(x) = 2^{x(x - 2)}$. Then $f^{-1}(x)$ is:", options: ["$1 + \\sqrt{1 + \\log_2 x}$", "$1 - \\sqrt{1 + \\log_2 x}$", "$1 \\pm \\sqrt{1 + \\log_2 x}$", "$\\log_2(1 + \\sqrt{x})$"], answer: "0" },
+      { id: 76, subject: "Relations & Functions", type: "MCQ", text: "Number of onto functions from $5$ elements to $3$ elements is:", options: ["$150$", "$243$", "$125$", "$60$"], answer: "0" },
+      { id: 77, subject: "Relations & Functions", type: "MCQ", text: "Let $f(x) = \\frac{\\alpha x}{x + 1}$. If $f(f(x)) = x$, then $\\alpha$ is:", options: ["$1$", "$-1$", "$2$", "$0$"], answer: "1" },
+      { id: 78, subject: "Relations & Functions", type: "MCQ", text: "Relation on $\\mathbb{N}$: $(a, b) R (c, d) \\iff ad(b + c) = bc(a + d)$. Then $R$ is:", options: ["An equivalence relation", "Reflexive only", "Symmetric only", "Transitive only"], answer: "0" },
+      { id: 79, subject: "Relations & Functions", type: "MCQ", text: "Domain of $f(x) = \\sqrt{\\log_{0.4}\\left(\\frac{x - 1}{x + 5}\\right)}$ is:", options: ["$(-5, 1)$", "$(-\\infty, -5) \\cup [1, \\infty)$", "$(-5, \\infty)$", "$\\emptyset$"], answer: "1" },
+      { id: 80, subject: "Relations & Functions", type: "MCQ", text: "If $f(x) + 2 f\\left(\\frac{1}{x}\\right) = 3x$, then $f(2)$ is:", options: ["$-\\frac{7}{3}$", "$\\frac{7}{3}$", "$-1$", "$1$"], answer: "0" }
+    ];
+
+    let subjects = [...new Set(questions.map(q => q.subject))];
+    let currentSubject = subjects[0];
+    let currentIndex = 0;
+    let state = questions.map(() => ({ status: "nv", savedAns: "", draftAns: "" }));
+    let currentStudent = { name: "", regNo: "" };
+    let lastResultRecord = null;
+    let timerInterval = null;
+    let autoLogoutInterval = null;
+    let remainingSec = 10800; // 3 hours
+
+    function getSavedResults() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveResultsList(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      updateSavedCounts();
+    }
+
+    function updateSavedCounts() {
+      const count = getSavedResults().length;
+      document.getElementById("savedCountLogin").textContent = count;
+      document.getElementById("savedCountBar").textContent = count;
+    }
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      remainingSec = 10800;
+      document.getElementById("timer").textContent = "03:00:00";
+      timerInterval = setInterval(() => {
+        if (remainingSec <= 0) {
+          clearInterval(timerInterval);
+          submitExam(true);
+          return;
+        }
+        remainingSec--;
+        const h = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, "0");
+        const s = String(remainingSec % 60).padStart(2, "0");
+        document.getElementById("timer").textContent = `${h}:${m}:${s}`;
+      }, 1000);
+    }
+
+    function startExam() {
+      const name = document.getElementById("inputName").value.trim();
+      const regNo = document.getElementById("inputRegNo").value.trim();
+      const pass = document.getElementById("inputPass").value.trim();
+      const err = document.getElementById("loginError");
+
+      if (!name || !regNo || !pass) {
+        err.textContent = "Please enter Student Name, Register Number, and Password.";
+        err.style.display = "block";
+        return;
+      }
+      if (!/^\d{7}$/.test(pass)) {
+        err.textContent = "Access Denied: Password must be exactly a 7-digit number.";
+        err.style.display = "block";
+        return;
+      }
+      if (regNo !== pass) {
+        err.textContent = "Access Denied: Register Number and Password must be the same.";
+        err.style.display = "block";
+        return;
+      }
+      err.style.display = "none";
+
+      currentStudent = { name, regNo };
+      document.getElementById("displayName").textContent = name;
+      document.getElementById("displayRegNo").textContent = regNo;
+      const initials = name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "ST";
+      document.getElementById("candidateAvatar").textContent = initials;
+
+      // Reset exam state for this student
+      subjects = [...new Set(questions.map(q => q.subject))];
+      currentSubject = subjects[0];
+      currentIndex = 0;
+      state = questions.map(() => ({ status: "nv", savedAns: "", draftAns: "" }));
+      state[0].status = "na";
+      lastResultRecord = null;
+
+      document.getElementById("loginScreen").classList.add("hidden");
+      renderAll();
+      startTimer();
+    }
+
+    function nextStudent() {
+      if (autoLogoutInterval) { clearInterval(autoLogoutInterval); autoLogoutInterval = null; }
+      document.getElementById("resultModal").style.display = "none";
+      // Restore footer buttons visibility if hidden during Exam Ended message
+      const footer = document.querySelector("#resultModal .modal-footer");
+      if (footer) footer.style.display = "flex";
+      document.getElementById("inputName").value = "";
+      document.getElementById("inputRegNo").value = "";
+      document.getElementById("inputPass").value = "";
+      document.getElementById("loginScreen").classList.remove("hidden");
+      updateSavedCounts();
+    }
+
+    function renderTabs() {
+      const container = document.getElementById("sectionTabs");
+      container.innerHTML = subjects.map(sub => {
+        const active = sub === currentSubject ? "active" : "";
+        return `<button class="tab-btn ${active}" onclick="switchSubject('${sub}')">${sub}</button>`;
+      }).join("");
+    }
+
+    function switchSubject(sub) {
+      currentSubject = sub;
+      const firstIdx = questions.findIndex(q => q.subject === sub);
+      if (firstIdx !== -1) openQuestion(firstIdx);
+    }
+
+    function openQuestion(idx) {
+      currentIndex = idx;
+      currentSubject = questions[idx].subject;
+      if (state[idx].status === "nv") state[idx].status = "na";
+      state[idx].draftAns = state[idx].savedAns;
+      renderAll();
+    }
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      const st = state[currentIndex];
+
+      document.getElementById("qTitle").textContent = `Question No. ${q.id} (${q.subject})`;
+      document.getElementById("qTypeTag").textContent = "(Multiple Choice)";
+      document.getElementById("qText").textContent = q.text;
+
+      const area = document.getElementById("answerArea");
+      area.innerHTML = `<div class="options-list">` + q.options.map((opt, i) => `
+        <label class="option-item">
+          <input type="radio" name="mcqOpt" value="${i}"
+            ${st.draftAns === String(i) ? "checked" : ""}
+            onchange="setDraft('${i}')" />
+          <span>(${i + 1}) ${opt}</span>
+        </label>
+      `).join("") + `</div>`;
+
+      // Render proper mathematical notation via KaTeX
+      if (typeof renderMathInElement === "function") {
+        const katexOpts = {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        };
+        renderMathInElement(document.getElementById("qText"), katexOpts);
+        renderMathInElement(area, katexOpts);
+      }
+    }
+
+    function setDraft(val) {
+      state[currentIndex].draftAns = val;
+    }
+
+    function statusClass(s) {
+      return {
+        nv: "st-not-visited",
+        na: "st-not-answered",
+        ans: "st-answered",
+        mr: "st-marked",
+        amr: "st-answered-marked"
+      }[s];
+    }
+
+    function renderPalette() {
+      document.getElementById("paletteTitle").textContent = currentSubject;
+      const grid = document.getElementById("paletteGrid");
+      const subIndices = questions
+        .map((q, idx) => ({ q, idx }))
+        .filter(item => item.q.subject === currentSubject);
+
+      grid.innerHTML = subIndices.map((item) => {
+        const cls = statusClass(state[item.idx].status);
+        const cur = item.idx === currentIndex ? "current" : "";
+        return `<button class="pal-btn ${cls} ${cur}" onclick="openQuestion(${item.idx})">${item.q.id}</button>`;
+      }).join("");
+
+      const counts = { nv: 0, na: 0, ans: 0, mr: 0, amr: 0 };
+      state.forEach(s => counts[s.status]++);
+      document.getElementById("cnt-nv").textContent = counts.nv;
+      document.getElementById("cnt-na").textContent = counts.na;
+      document.getElementById("cnt-ans").textContent = counts.ans;
+      document.getElementById("cnt-mr").textContent = counts.mr;
+      document.getElementById("cnt-amr").textContent = counts.amr;
+    }
+
+    function saveAndNext() {
+      const st = state[currentIndex];
+      if (st.draftAns !== "") { st.savedAns = st.draftAns; st.status = "ans"; }
+      else { st.savedAns = ""; st.status = "na"; }
+      goRelative(1);
+    }
+
+    function clearResponse() {
+      const st = state[currentIndex];
+      st.draftAns = ""; st.savedAns = ""; st.status = "na";
+      renderAll();
+    }
+
+    function saveAndMark() {
+      const st = state[currentIndex];
+      if (st.draftAns !== "") { st.savedAns = st.draftAns; st.status = "amr"; }
+      else { st.status = "mr"; }
+      goRelative(1);
+    }
+
+    function markForReview() {
+      const st = state[currentIndex];
+      st.savedAns = ""; st.draftAns = ""; st.status = "mr";
+      goRelative(1);
+    }
+
+    function goRelative(step) {
+      const next = (currentIndex + step + questions.length) % questions.length;
+      openQuestion(next);
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderQuestion();
+      renderPalette();
+    }
+
+    function submitExam(auto = false) {
+      if (!auto && !confirm("Are you sure you want to submit the exam?")) return;
+      if (timerInterval) clearInterval(timerInterval);
+
+      let totalScore = 0, totalCorrect = 0, totalWrong = 0, totalUnattempted = 0;
+      const topicBreakdown = {};
+
+      const summaryRows = subjects.map(sub => {
+        let correct = 0, wrong = 0, unattempted = 0, subScore = 0;
+        questions.forEach((q, idx) => {
+          if (q.subject !== sub) return;
+          const st = state[idx];
+          const isEvaluated = st.status === "ans" || st.status === "amr";
+          if (!isEvaluated || st.savedAns === "") unattempted++;
+          else if (st.savedAns === q.answer) { correct++; subScore += 4; }
+          else { wrong++; subScore -= 1; }
+        });
+        totalScore += subScore;
+        totalCorrect += correct;
+        totalWrong += wrong;
+        totalUnattempted += unattempted;
+        topicBreakdown[sub] = { correct, wrong, unattempted, score: subScore };
+
+        return `<tr>
+          <td><strong>${sub}</strong></td>
+          <td>${correct}</td>
+          <td>${wrong}</td>
+          <td>${unattempted}</td>
+          <td><strong>${subScore}</strong></td>
+        </tr>`;
+      }).join("");
+
+      const maxScore = questions.length * 4;
+      const timestamp = new Date().toLocaleString();
+
+      lastResultRecord = {
+        timestamp,
+        name: currentStudent.name,
+        regNo: currentStudent.regNo,
+        totalCorrect,
+        totalWrong,
+        totalUnattempted,
+        totalScore,
+        maxScore,
+        topicBreakdown
+      };
+
+      // Save to browser localStorage so Admin can view & download all students
+      const all = getSavedResults();
+      all.push(lastResultRecord);
+      saveResultsList(all);
+
+      document.getElementById("resultContent").innerHTML = `
+        <div class="student-meta-box">
+          <div><strong>Student Name:</strong> ${escapeHtml(currentStudent.name)}</div>
+          <div><strong>Register No.:</strong> ${escapeHtml(currentStudent.regNo)}</div>
+          <div><strong>Submitted At:</strong> ${timestamp}</div>
+        </div>
+        <div class="score-big">Your Score: ${totalScore} / ${maxScore} Marks</div>
+        <table>
+          <thead>
+            <tr><th>Topic</th><th>Correct (+4)</th><th>Wrong (-1)</th><th>Unattempted</th><th>Marks</th></tr>
+          </thead>
+          <tbody>${summaryRows}</tbody>
+        </table>
+        <p style="text-align:center; font-size:13px; color:#475569; margin-top:8px;">
+          Click <strong>Exit</strong> below to return to the Login Page.
+        </p>
+      `;
+      const footer = document.querySelector("#resultModal .modal-footer");
+      if (footer) footer.style.display = "flex";
+      document.getElementById("resultModal").style.display = "flex";
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    function csvEscape(val) {
+      const s = String(val ?? "");
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function triggerDownload(filename, content) {
+      const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadCurrentStudentCSV() {
+      if (!lastResultRecord) return;
+      const r = lastResultRecord;
+      const headers = ["Timestamp", "Student Name", "Register Number", "Correct (+4)", "Wrong (-1)", "Unattempted", "Total Score", "Max Score"];
+      const row = [r.timestamp, r.name, r.regNo, r.totalCorrect, r.totalWrong, r.totalUnattempted, r.totalScore, r.maxScore];
+      const csv = headers.map(csvEscape).join(",") + "\n" + row.map(csvEscape).join(",") + "\n";
+      const safeReg = r.regNo.replace(/[^a-zA-Z0-9_-]/g, "_");
+      triggerDownload(`Result_${safeReg}.csv`, csv);
+    }
+
+    function openAdminPanel() {
+      const all = getSavedResults();
+      const container = document.getElementById("adminContent");
+      if (all.length === 0) {
+        container.innerHTML = `<p style="text-align:center; padding:24px; color:#475569;">No student exam submissions recorded yet.</p>`;
+      } else {
+        const rows = all.map((r, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${escapeHtml(r.name)}</td>
+            <td>${escapeHtml(r.regNo)}</td>
+            <td>${r.totalCorrect}</td>
+            <td>${r.totalWrong}</td>
+            <td>${r.totalUnattempted}</td>
+            <td><strong>${r.totalScore} / ${r.maxScore}</strong></td>
+            <td>${escapeHtml(r.timestamp)}</td>
+          </tr>
+        `).join("");
+        container.innerHTML = `
+          <p style="font-size:13px; color:#334155;">Total Submissions Recorded: <strong>${all.length}</strong></p>
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Student Name</th><th>Register No.</th>
+                <th>Correct</th><th>Wrong</th><th>Unattempted</th>
+                <th>Score</th><th>Submitted At</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        `;
+      }
+      document.getElementById("adminModal").style.display = "flex";
+    }
+
+    const ADMIN_ID = "MANI";
+    const ADMIN_PASS = "ToneY";
+
+    function openAdminLogin() {
+      document.getElementById("adminUser").value = "";
+      document.getElementById("adminPass").value = "";
+      document.getElementById("adminLoginError").style.display = "none";
+      document.getElementById("adminLoginModal").style.display = "flex";
+    }
+
+    function verifyAdminLogin() {
+      const u = document.getElementById("adminUser").value.trim();
+      const p = document.getElementById("adminPass").value;
+      const err = document.getElementById("adminLoginError");
+      if (u === ADMIN_ID && p === ADMIN_PASS) {
+        err.style.display = "none";
+        document.getElementById("adminLoginModal").style.display = "none";
+        openAdminPanel();
+      } else {
+        err.textContent = "Invalid Admin ID or Password.";
+        err.style.display = "block";
+      }
+    }
+
+    function downloadAllResultsXLSX() {
+      const all = getSavedResults();
+      if (all.length === 0) {
+        alert("No results available to download.");
+        return;
+      }
+      const rows = all.map((r, i) => ({
+        "S.No": i + 1,
+        "Student Name": r.name,
+        "Register Number": r.regNo,
+        "Correct (+4)": r.totalCorrect,
+        "Wrong (-1)": r.totalWrong,
+        "Unattempted": r.totalUnattempted,
+        "Total Score": r.totalScore,
+        "Max Score": r.maxScore,
+        "Submitted At": r.timestamp
+      }));
+
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Results");
+        XLSX.writeFile(wb, "All_Student_Results_GrandTest4.xlsx");
+      } else {
+        // Offline fallback if CDN cannot be reached
+        alert("Excel library could not load (offline mode). Downloading as CSV instead.");
+        downloadAllResultsCSV();
+      }
+    }
+
+    function downloadAllResultsCSV() {
+      const all = getSavedResults();
+      if (all.length === 0) {
+        alert("No results available to download.");
+        return;
+      }
+      const headers = ["S.No", "Student Name", "Register Number", "Correct (+4)", "Wrong (-1)", "Unattempted", "Total Score", "Max Score", "Submitted At"];
+      const lines = [headers.map(csvEscape).join(",")];
+      all.forEach((r, i) => {
+        lines.push([
+          i + 1, r.name, r.regNo, r.totalCorrect, r.totalWrong,
+          r.totalUnattempted, r.totalScore, r.maxScore, r.timestamp
+        ].map(csvEscape).join(","));
+      });
+      triggerDownload("All_Student_Results_GrandTest4.csv", lines.join("\n") + "\n");
+    }
+
+    function clearAllResults() {
+      if (!confirm("Are you sure you want to delete ALL saved student results?")) return;
+      saveResultsList([]);
+      openAdminPanel();
+    }
+
+    // CSV Bulk Upload Support
+    function parseCSVLine(line) {
+      const result = [];
+      let current = "", inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else current += ch;
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function loadCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim() !== "");
+        if (lines.length < 2) return alert("CSV file appears empty.");
+        const newQuestions = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          if (cols.length < 8) continue;
+          const [subject, type, text, opt1, opt2, opt3, opt4, answer] = cols;
+          newQuestions.push({
+            id: i, subject, type: type.toUpperCase(), text,
+            options: type.toUpperCase() === "MCQ" ? [opt1, opt2, opt3, opt4] : [],
+            answer: String(answer).trim()
+          });
+        }
+        if (newQuestions.length === 0) return alert("No valid questions found.");
+        questions = newQuestions;
+        subjects = [...new Set(questions.map(q => q.subject))];
+        state = questions.map(() => ({ status: "nv", savedAns: "", draftAns: "" }));
+        state[0].status = "na";
+        currentIndex = 0;
+        currentSubject = subjects[0];
+        renderAll();
+        alert(`Loaded ${questions.length} questions!`);
+      };
+      reader.readAsText(file);
+    }
+
+    // Initialize counts on page load
+    updateSavedCounts();
+  </script>
+</body>
+</html>
