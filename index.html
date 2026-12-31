@@ -6,7 +6,7 @@
   <title>GRAND TEST 4 (28-11-2026) — CBT Exam Simulator</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
-    body { height: 100vh; display: flex; flex-direction: column; background: #f4f6f9; overflow: hidden; color: #222; }
+    body { height: 60vh; display: flex; flex-direction: column; background: #f4f6f9; overflow: hidden; color: #222; }
 
     /* Login Overlay */
     .login-overlay {
@@ -29,12 +29,12 @@
       display: block; font-size: 13px; font-weight: bold; color: #1e293b; margin-bottom: 6px;
     }
     .form-group input {
-      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 4px;
+      width: 60%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 4px;
       font-size: 14px; outline: none;
     }
     .form-group input:focus { border-color: #0b3c6f; }
     .login-btn {
-      width: 100%; padding: 11px; background: #5cb85c; color: #fff; border: none;
+      width: 60%; padding: 11px; background: #5cb85c; color: #fff; border: none;
       border-radius: 4px; font-size: 14px; font-weight: bold; cursor: pointer; text-transform: uppercase;
     }
     .login-btn:hover { background: #4cae4c; }
@@ -342,6 +342,9 @@
       <div class="palette-grid" id="paletteGrid"></div>
       <div class="submit-box">
         <button class="btn-submit" onclick="submitExam()">SUBMIT EXAM</button>
+          <div class="close-box">
+        <button class="btn-close" onclick="closeExam()">CLOSE EXAM</button>
+      </div>
       </div>
     </div>
   </div>
